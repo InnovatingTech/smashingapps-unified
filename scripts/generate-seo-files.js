@@ -41,32 +41,30 @@ if (!seoMaster || !seoMaster.useCaseDefinitions) {
 // Use the use case definitions from the seoMaster
 const useCaseDefinitions = seoMaster.useCaseDefinitions;
 
-// Define all routes in the application
+// Define all routes in the application.
+// The sitemap lists URLs only. No page here has a recorded "last changed"
+// date, so none is given: a lastmod must never be the build time, because
+// Google ignores a sitemap whose dates are not consistently accurate. Google
+// also ignores changefreq and priority, so neither is written.
 const routes = [
   // Main routes
-  { path: '/', priority: 1.0, changefreq: 'weekly' },
-  { path: '/tools/task-smasher/', priority: 0.9, changefreq: 'weekly' },
-  { path: '/tools/article-smasher/', priority: 0.9, changefreq: 'weekly' },
+  { path: '/' },
+  { path: '/tools/task-smasher/' },
+  { path: '/tools/article-smasher/' },
   
   // Add all TaskSmasher use case routes
   ...Object.entries(useCaseDefinitions).map(([id, definition]) => ({
-    path: `/tools/task-smasher/${definition.label.toLowerCase().replace(/\s+/g, '-')}/`,
-    priority: 0.8,
-    changefreq: 'weekly'
+    path: `/tools/task-smasher/${definition.label.toLowerCase().replace(/\s+/g, '-')}/`
   })),
   
   // Add all ArticleSmasher use case routes
   ...(seoMaster.articleSmasherUseCases ? Object.entries(seoMaster.articleSmasherUseCases).map(([id, definition]) => ({
-    path: `/tools/article-smasher/${definition.label.toLowerCase().replace(/\s+/g, '-')}/`,
-    priority: 0.8,
-    changefreq: 'weekly'
+    path: `/tools/article-smasher/${definition.label.toLowerCase().replace(/\s+/g, '-')}/`
   })) : [])
 ];
 
 // Generate sitemap.xml
 function generateSitemap() {
-  const timestamp = new Date().toISOString();
-  
   let sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 `;
@@ -74,9 +72,6 @@ function generateSitemap() {
   routes.forEach(route => {
     sitemap += `  <url>
     <loc>${BASE_URL}${route.path}</loc>
-    <lastmod>${timestamp}</lastmod>
-    <changefreq>${route.changefreq}</changefreq>
-    <priority>${route.priority}</priority>
   </url>
 `;
   });
